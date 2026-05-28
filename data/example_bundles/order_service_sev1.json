@@ -1,0 +1,96 @@
+{
+  "incident_id": "INC-G-002",
+  "detected_at": "2026-04-18T03:22:00Z",
+  "primary_service": "order-service",
+  "alert_summary": "PORTAL_ERROR_RATE > 5%. Customer portal returning 'order not found' for ~14% of sessions. order-service logs show duplicate-key on inserts.",
+  "severity": "SEV1",
+  "logs": [
+    {
+      "timestamp": "2026-04-18T03:16:00Z",
+      "service": "order-service",
+      "host": "svc-1",
+      "level": "ERROR",
+      "raw": "duplicate key value violates unique constraint orders_pkey",
+      "template": "duplicate key value violates unique constraint <*>",
+      "template_id": 2001,
+      "parameters": {}
+    },
+    {
+      "timestamp": "2026-04-18T03:16:30Z",
+      "service": "order-service",
+      "host": "svc-2",
+      "level": "ERROR",
+      "raw": "duplicate key value violates unique constraint orders_pkey",
+      "template": "duplicate key value violates unique constraint <*>",
+      "template_id": 2001,
+      "parameters": {}
+    },
+    {
+      "timestamp": "2026-04-18T03:17:00Z",
+      "service": "customer-portal",
+      "host": "web-3",
+      "level": "ERROR",
+      "raw": "Order 88714 not found for user 42811 (returned 404)",
+      "template": "Order <*> not found for user <*> returned 404",
+      "template_id": 2002,
+      "parameters": {}
+    },
+    {
+      "timestamp": "2026-04-18T03:18:00Z",
+      "service": "postgres-orders",
+      "host": "primary-2",
+      "level": "WARN",
+      "raw": "replication lag at promotion: 14.2 seconds",
+      "template": "replication lag at promotion: <*> seconds",
+      "template_id": 2003,
+      "parameters": {}
+    },
+    {
+      "timestamp": "2026-04-18T03:18:30Z",
+      "service": "postgres-orders",
+      "host": "primary-2",
+      "level": "INFO",
+      "raw": "promoted to primary via Patroni",
+      "template": "promoted to primary via Patroni",
+      "template_id": 2004,
+      "parameters": {}
+    }
+  ],
+  "metrics": [
+    {
+      "timestamp": "2026-04-18T03:14:00Z",
+      "name": "postgres_orders.replication_lag_seconds",
+      "value": 0.2,
+      "labels": {}
+    },
+    {
+      "timestamp": "2026-04-18T03:15:00Z",
+      "name": "postgres_orders.replication_lag_seconds",
+      "value": 14.2,
+      "labels": {}
+    },
+    {
+      "timestamp": "2026-04-18T03:16:00Z",
+      "name": "order_service.error_rate",
+      "value": 0.14,
+      "labels": {}
+    },
+    {
+      "timestamp": "2026-04-18T03:15:00Z",
+      "name": "postgres_orders.primary_node",
+      "value": 1.0,
+      "labels": {
+        "node": "primary-2"
+      }
+    }
+  ],
+  "changes": [
+    {
+      "timestamp": "2026-04-18T03:15:00Z",
+      "service": "postgres-orders",
+      "kind": "config",
+      "actor": "patroni",
+      "summary": "automated failover: primary-1 -> primary-2 (primary-1 disk I/O saturated)"
+    }
+  ]
+}

@@ -1,0 +1,111 @@
+{
+  "incident_id": "INC-G-001",
+  "detected_at": "2026-04-15T14:11:00Z",
+  "primary_service": "checkout-api",
+  "alert_summary": "CHECKOUT_5XX_RATE > 1% sustained for 3m. Error rate at LB climbed from 0.1% to 3.8% over 4 minutes. Checkout latency p99 1.2s -> 9.4s.",
+  "severity": "SEV2",
+  "logs": [
+    {
+      "timestamp": "2026-04-15T14:11:02Z",
+      "service": "checkout-api",
+      "host": "pod-7",
+      "level": "ERROR",
+      "raw": "redis.exceptions.ConnectionError: Could not get connection from pool (size=50, in_use=50)",
+      "template": "redis ConnectionError: Could not get connection from pool size=<*> in_use=<*>",
+      "template_id": 1001,
+      "parameters": {}
+    },
+    {
+      "timestamp": "2026-04-15T14:11:05Z",
+      "service": "checkout-api",
+      "host": "pod-3",
+      "level": "ERROR",
+      "raw": "redis.exceptions.ConnectionError: Could not get connection from pool (size=50, in_use=50)",
+      "template": "redis ConnectionError: Could not get connection from pool size=<*> in_use=<*>",
+      "template_id": 1001,
+      "parameters": {}
+    },
+    {
+      "timestamp": "2026-04-15T14:11:08Z",
+      "service": "checkout-api",
+      "host": "pod-11",
+      "level": "ERROR",
+      "raw": "Pool timeout after 100ms acquiring redis connection",
+      "template": "Pool timeout after <*>ms acquiring redis connection",
+      "template_id": 1002,
+      "parameters": {}
+    },
+    {
+      "timestamp": "2026-04-15T14:11:12Z",
+      "service": "checkout-api",
+      "host": "pod-3",
+      "level": "ERROR",
+      "raw": "Pool timeout after 100ms acquiring redis connection",
+      "template": "Pool timeout after <*>ms acquiring redis connection",
+      "template_id": 1002,
+      "parameters": {}
+    },
+    {
+      "timestamp": "2026-04-15T14:11:15Z",
+      "service": "checkout-api",
+      "host": "pod-1",
+      "level": "WARN",
+      "raw": "Returning 503 to client; downstream unavailable",
+      "template": "Returning 503 to client; downstream unavailable",
+      "template_id": 1003,
+      "parameters": {}
+    },
+    {
+      "timestamp": "2026-04-15T14:11:18Z",
+      "service": "redis-cache",
+      "host": "cache-0",
+      "level": "WARN",
+      "raw": "max clients reached (1024); rejecting new connections",
+      "template": "max clients reached (<*>); rejecting new connections",
+      "template_id": 1004,
+      "parameters": {}
+    }
+  ],
+  "metrics": [
+    {
+      "timestamp": "2026-04-15T14:10:00Z",
+      "name": "checkout_api.error_rate",
+      "value": 0.001,
+      "labels": {}
+    },
+    {
+      "timestamp": "2026-04-15T14:11:00Z",
+      "name": "checkout_api.error_rate",
+      "value": 0.038,
+      "labels": {}
+    },
+    {
+      "timestamp": "2026-04-15T14:11:00Z",
+      "name": "checkout_api.redis.pool.wait_p99_ms",
+      "value": 1240.0,
+      "labels": {}
+    },
+    {
+      "timestamp": "2026-04-15T14:11:00Z",
+      "name": "checkout_api.redis.pool.utilization",
+      "value": 1.0,
+      "labels": {}
+    },
+    {
+      "timestamp": "2026-04-15T14:10:00Z",
+      "name": "checkout_api.redis.pool.utilization",
+      "value": 0.42,
+      "labels": {}
+    }
+  ],
+  "changes": [
+    {
+      "timestamp": "2026-04-15T14:02:00Z",
+      "service": "checkout-api",
+      "kind": "deploy",
+      "actor": "ci-bot",
+      "summary": "checkout-api v2.41: add loyalty-points lookup, coupon eligibility check, fraud-score fetch (3 new Redis GETs per request)",
+      "diff_url": "https://github.com/example/checkout-api/pull/1842"
+    }
+  ]
+}

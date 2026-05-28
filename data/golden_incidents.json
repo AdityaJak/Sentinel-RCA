@@ -1,0 +1,2093 @@
+[
+  {
+    "incident_id": "INC-G-001",
+    "bundle": {
+      "incident_id": "INC-G-001",
+      "detected_at": "2026-04-15T14:11:00Z",
+      "primary_service": "checkout-api",
+      "alert_summary": "CHECKOUT_5XX_RATE > 1% sustained for 3m. Error rate at LB climbed from 0.1% to 3.8% over 4 minutes. Checkout latency p99 1.2s -> 9.4s.",
+      "severity": "SEV2",
+      "logs": [
+        {
+          "timestamp": "2026-04-15T14:11:02Z",
+          "service": "checkout-api",
+          "host": "pod-7",
+          "level": "ERROR",
+          "raw": "redis.exceptions.ConnectionError: Could not get connection from pool (size=50, in_use=50)",
+          "template": "redis ConnectionError: Could not get connection from pool size=<*> in_use=<*>",
+          "template_id": 1001,
+          "parameters": {}
+        },
+        {
+          "timestamp": "2026-04-15T14:11:05Z",
+          "service": "checkout-api",
+          "host": "pod-3",
+          "level": "ERROR",
+          "raw": "redis.exceptions.ConnectionError: Could not get connection from pool (size=50, in_use=50)",
+          "template": "redis ConnectionError: Could not get connection from pool size=<*> in_use=<*>",
+          "template_id": 1001,
+          "parameters": {}
+        },
+        {
+          "timestamp": "2026-04-15T14:11:08Z",
+          "service": "checkout-api",
+          "host": "pod-11",
+          "level": "ERROR",
+          "raw": "Pool timeout after 100ms acquiring redis connection",
+          "template": "Pool timeout after <*>ms acquiring redis connection",
+          "template_id": 1002,
+          "parameters": {}
+        },
+        {
+          "timestamp": "2026-04-15T14:11:12Z",
+          "service": "checkout-api",
+          "host": "pod-3",
+          "level": "ERROR",
+          "raw": "Pool timeout after 100ms acquiring redis connection",
+          "template": "Pool timeout after <*>ms acquiring redis connection",
+          "template_id": 1002,
+          "parameters": {}
+        },
+        {
+          "timestamp": "2026-04-15T14:11:15Z",
+          "service": "checkout-api",
+          "host": "pod-1",
+          "level": "WARN",
+          "raw": "Returning 503 to client; downstream unavailable",
+          "template": "Returning 503 to client; downstream unavailable",
+          "template_id": 1003,
+          "parameters": {}
+        },
+        {
+          "timestamp": "2026-04-15T14:11:18Z",
+          "service": "redis-cache",
+          "host": "cache-0",
+          "level": "WARN",
+          "raw": "max clients reached (1024); rejecting new connections",
+          "template": "max clients reached (<*>); rejecting new connections",
+          "template_id": 1004,
+          "parameters": {}
+        }
+      ],
+      "metrics": [
+        {
+          "timestamp": "2026-04-15T14:10:00Z",
+          "name": "checkout_api.error_rate",
+          "value": 0.001,
+          "labels": {}
+        },
+        {
+          "timestamp": "2026-04-15T14:11:00Z",
+          "name": "checkout_api.error_rate",
+          "value": 0.038,
+          "labels": {}
+        },
+        {
+          "timestamp": "2026-04-15T14:11:00Z",
+          "name": "checkout_api.redis.pool.wait_p99_ms",
+          "value": 1240.0,
+          "labels": {}
+        },
+        {
+          "timestamp": "2026-04-15T14:11:00Z",
+          "name": "checkout_api.redis.pool.utilization",
+          "value": 1.0,
+          "labels": {}
+        },
+        {
+          "timestamp": "2026-04-15T14:10:00Z",
+          "name": "checkout_api.redis.pool.utilization",
+          "value": 0.42,
+          "labels": {}
+        }
+      ],
+      "changes": [
+        {
+          "timestamp": "2026-04-15T14:02:00Z",
+          "service": "checkout-api",
+          "kind": "deploy",
+          "actor": "ci-bot",
+          "summary": "checkout-api v2.41: add loyalty-points lookup, coupon eligibility check, fraud-score fetch (3 new Redis GETs per request)",
+          "diff_url": "https://github.com/example/checkout-api/pull/1842"
+        }
+      ]
+    },
+    "expected_root_cause": "Redis connection pool exhaustion caused by a deploy that increased per-request Redis calls without raising pool size.",
+    "expected_root_cause_keywords": [
+      "redis",
+      "pool",
+      "exhaustion",
+      "connection",
+      "deploy"
+    ],
+    "expected_affected_services": [
+      "checkout-api",
+      "redis-cache"
+    ],
+    "expected_recommendation_themes": [
+      "rollback deploy",
+      "increase pool size",
+      "canary deploy stage",
+      "redis call budget"
+    ],
+    "expected_severity": "SEV2",
+    "historical_mttr_minutes": 27
+  },
+  {
+    "incident_id": "INC-G-002",
+    "bundle": {
+      "incident_id": "INC-G-002",
+      "detected_at": "2026-04-18T03:22:00Z",
+      "primary_service": "order-service",
+      "alert_summary": "PORTAL_ERROR_RATE > 5%. Customer portal returning 'order not found' for ~14% of sessions. order-service logs show duplicate-key on inserts.",
+      "severity": "SEV1",
+      "logs": [
+        {
+          "timestamp": "2026-04-18T03:16:00Z",
+          "service": "order-service",
+          "host": "svc-1",
+          "level": "ERROR",
+          "raw": "duplicate key value violates unique constraint orders_pkey",
+          "template": "duplicate key value violates unique constraint <*>",
+          "template_id": 2001,
+          "parameters": {}
+        },
+        {
+          "timestamp": "2026-04-18T03:16:30Z",
+          "service": "order-service",
+          "host": "svc-2",
+          "level": "ERROR",
+          "raw": "duplicate key value violates unique constraint orders_pkey",
+          "template": "duplicate key value violates unique constraint <*>",
+          "template_id": 2001,
+          "parameters": {}
+        },
+        {
+          "timestamp": "2026-04-18T03:17:00Z",
+          "service": "customer-portal",
+          "host": "web-3",
+          "level": "ERROR",
+          "raw": "Order 88714 not found for user 42811 (returned 404)",
+          "template": "Order <*> not found for user <*> returned 404",
+          "template_id": 2002,
+          "parameters": {}
+        },
+        {
+          "timestamp": "2026-04-18T03:18:00Z",
+          "service": "postgres-orders",
+          "host": "primary-2",
+          "level": "WARN",
+          "raw": "replication lag at promotion: 14.2 seconds",
+          "template": "replication lag at promotion: <*> seconds",
+          "template_id": 2003,
+          "parameters": {}
+        },
+        {
+          "timestamp": "2026-04-18T03:18:30Z",
+          "service": "postgres-orders",
+          "host": "primary-2",
+          "level": "INFO",
+          "raw": "promoted to primary via Patroni",
+          "template": "promoted to primary via Patroni",
+          "template_id": 2004,
+          "parameters": {}
+        }
+      ],
+      "metrics": [
+        {
+          "timestamp": "2026-04-18T03:14:00Z",
+          "name": "postgres_orders.replication_lag_seconds",
+          "value": 0.2,
+          "labels": {}
+        },
+        {
+          "timestamp": "2026-04-18T03:15:00Z",
+          "name": "postgres_orders.replication_lag_seconds",
+          "value": 14.2,
+          "labels": {}
+        },
+        {
+          "timestamp": "2026-04-18T03:16:00Z",
+          "name": "order_service.error_rate",
+          "value": 0.14,
+          "labels": {}
+        },
+        {
+          "timestamp": "2026-04-18T03:15:00Z",
+          "name": "postgres_orders.primary_node",
+          "value": 1.0,
+          "labels": {
+            "node": "primary-2"
+          }
+        }
+      ],
+      "changes": [
+        {
+          "timestamp": "2026-04-18T03:15:00Z",
+          "service": "postgres-orders",
+          "kind": "config",
+          "actor": "patroni",
+          "summary": "automated failover: primary-1 -> primary-2 (primary-1 disk I/O saturated)"
+        }
+      ]
+    },
+    "expected_root_cause": "Automated database failover promoted a replica that was 14 seconds behind, causing stale reads and duplicate-key conflicts.",
+    "expected_root_cause_keywords": [
+      "replication",
+      "lag",
+      "failover",
+      "promotion",
+      "stale"
+    ],
+    "expected_affected_services": [
+      "order-service",
+      "postgres-orders",
+      "customer-portal"
+    ],
+    "expected_recommendation_themes": [
+      "pre-promotion lag check",
+      "synchronous replication",
+      "hold writes",
+      "reconciliation"
+    ],
+    "expected_severity": "SEV1",
+    "historical_mttr_minutes": 42
+  },
+  {
+    "incident_id": "INC-G-003",
+    "bundle": {
+      "incident_id": "INC-G-003",
+      "detected_at": "2026-04-22T11:14:00Z",
+      "primary_service": "search-api",
+      "alert_summary": "SEARCH_LATENCY_P99 alert: p99 climbed from 180ms to 2.8s in 6 minutes. Conversion rate dropped ~6%.",
+      "severity": "SEV2",
+      "logs": [
+        {
+          "timestamp": "2026-04-22T11:09:00Z",
+          "service": "recommendation-engine",
+          "host": "rec-4",
+          "level": "WARN",
+          "raw": "CPU utilization at 92% (threshold 80%)",
+          "template": "CPU utilization at <*>% threshold <*>%",
+          "template_id": 3001,
+          "parameters": {}
+        },
+        {
+          "timestamp": "2026-04-22T11:10:00Z",
+          "service": "search-api",
+          "host": "search-7",
+          "level": "WARN",
+          "raw": "downstream recommendation-engine call took 2412ms (sla 500ms)",
+          "template": "downstream recommendation-engine call took <*>ms sla <*>ms",
+          "template_id": 3002,
+          "parameters": {}
+        },
+        {
+          "timestamp": "2026-04-22T11:12:00Z",
+          "service": "search-api",
+          "host": "search-2",
+          "level": "WARN",
+          "raw": "downstream recommendation-engine call took 2891ms (sla 500ms)",
+          "template": "downstream recommendation-engine call took <*>ms sla <*>ms",
+          "template_id": 3002,
+          "parameters": {}
+        },
+        {
+          "timestamp": "2026-04-22T11:13:00Z",
+          "service": "feature-flag-service",
+          "host": "ff-1",
+          "level": "INFO",
+          "raw": "flag search_rank_v3 rollout changed from 25% mobile to 100% mobile by user emily.t",
+          "template": "flag <*> rollout changed from <*>% mobile to <*>% mobile by user <*>",
+          "template_id": 3003,
+          "parameters": {}
+        }
+      ],
+      "metrics": [
+        {
+          "timestamp": "2026-04-22T11:00:00Z",
+          "name": "search_api.latency_p99_ms",
+          "value": 180.0,
+          "labels": {}
+        },
+        {
+          "timestamp": "2026-04-22T11:14:00Z",
+          "name": "search_api.latency_p99_ms",
+          "value": 2800.0,
+          "labels": {}
+        },
+        {
+          "timestamp": "2026-04-22T11:00:00Z",
+          "name": "recommendation_engine.cpu_utilization",
+          "value": 0.4,
+          "labels": {}
+        },
+        {
+          "timestamp": "2026-04-22T11:14:00Z",
+          "name": "recommendation_engine.cpu_utilization",
+          "value": 0.92,
+          "labels": {}
+        },
+        {
+          "timestamp": "2026-04-22T11:00:00Z",
+          "name": "site.conversion_rate",
+          "value": 0.034,
+          "labels": {}
+        },
+        {
+          "timestamp": "2026-04-22T11:14:00Z",
+          "name": "site.conversion_rate",
+          "value": 0.028,
+          "labels": {}
+        }
+      ],
+      "changes": [
+        {
+          "timestamp": "2026-04-22T11:08:00Z",
+          "service": "feature-flag-service",
+          "kind": "feature_flag",
+          "actor": "emily.t",
+          "summary": "search_rank_v3 rollout: 25% mobile -> 100% mobile (cohort definition includes anonymous traffic)"
+        }
+      ]
+    },
+    "expected_root_cause": "Feature flag rollout of a 4x slower search ranking model to 100% of a mistakenly-broad cohort overwhelmed the recommendation-engine fleet.",
+    "expected_root_cause_keywords": [
+      "feature",
+      "flag",
+      "rollout",
+      "cohort",
+      "ranking",
+      "model"
+    ],
+    "expected_affected_services": [
+      "search-api",
+      "recommendation-engine",
+      "feature-flag-service"
+    ],
+    "expected_recommendation_themes": [
+      "revert flag",
+      "pre-rollout load test",
+      "cohort definition lint",
+      "latency-aware autoscaling"
+    ],
+    "expected_severity": "SEV2",
+    "historical_mttr_minutes": 51
+  },
+  {
+    "incident_id": "INC-G-004",
+    "bundle": {
+      "incident_id": "INC-G-004",
+      "detected_at": "2026-04-25T16:51:00Z",
+      "primary_service": "payments-api",
+      "alert_summary": "Payments thread pool saturated at 95%. Checkout error rate climbing. Stripe provider P99 latency 8.2s (normal 300ms).",
+      "severity": "SEV1",
+      "logs": [
+        {
+          "timestamp": "2026-04-25T16:42:00Z",
+          "service": "payments-api",
+          "host": "pay-5",
+          "level": "WARN",
+          "raw": "external provider stripe.charges.create took 4218ms",
+          "template": "external provider <*> took <*>ms",
+          "template_id": 4001,
+          "parameters": {}
+        },
+        {
+          "timestamp": "2026-04-25T16:44:00Z",
+          "service": "payments-api",
+          "host": "pay-2",
+          "level": "WARN",
+          "raw": "external provider stripe.charges.create took 6804ms",
+          "template": "external provider <*> took <*>ms",
+          "template_id": 4001,
+          "parameters": {}
+        },
+        {
+          "timestamp": "2026-04-25T16:48:00Z",
+          "service": "payments-api",
+          "host": "pay-1",
+          "level": "ERROR",
+          "raw": "thread pool saturated; queue depth 412",
+          "template": "thread pool saturated; queue depth <*>",
+          "template_id": 4002,
+          "parameters": {}
+        },
+        {
+          "timestamp": "2026-04-25T16:49:00Z",
+          "service": "checkout-api",
+          "host": "co-3",
+          "level": "ERROR",
+          "raw": "downstream payments-api timed out after 30000ms",
+          "template": "downstream <*> timed out after <*>ms",
+          "template_id": 4003,
+          "parameters": {}
+        },
+        {
+          "timestamp": "2026-04-25T16:50:00Z",
+          "service": "order-service",
+          "host": "ord-1",
+          "level": "ERROR",
+          "raw": "downstream checkout-api timed out after 30000ms",
+          "template": "downstream <*> timed out after <*>ms",
+          "template_id": 4003,
+          "parameters": {}
+        }
+      ],
+      "metrics": [
+        {
+          "timestamp": "2026-04-25T16:40:00Z",
+          "name": "stripe.charges.latency_p99_ms",
+          "value": 312.0,
+          "labels": {}
+        },
+        {
+          "timestamp": "2026-04-25T16:51:00Z",
+          "name": "stripe.charges.latency_p99_ms",
+          "value": 8214.0,
+          "labels": {}
+        },
+        {
+          "timestamp": "2026-04-25T16:50:00Z",
+          "name": "payments_api.thread_pool.utilization",
+          "value": 0.95,
+          "labels": {}
+        },
+        {
+          "timestamp": "2026-04-25T16:51:00Z",
+          "name": "checkout_api.error_rate",
+          "value": 0.62,
+          "labels": {}
+        }
+      ],
+      "changes": []
+    },
+    "expected_root_cause": "External payment provider (Stripe) latency spike with no circuit breaker on the provider call caused cascading thread-pool saturation across payments, checkout, and order services.",
+    "expected_root_cause_keywords": [
+      "stripe",
+      "provider",
+      "latency",
+      "circuit",
+      "breaker",
+      "cascade"
+    ],
+    "expected_affected_services": [
+      "payments-api",
+      "checkout-api",
+      "order-service"
+    ],
+    "expected_recommendation_themes": [
+      "circuit breaker",
+      "reduce timeout",
+      "degraded mode queue",
+      "load shedding"
+    ],
+    "expected_severity": "SEV1",
+    "historical_mttr_minutes": 47
+  },
+  {
+    "incident_id": "INC-G-005",
+    "bundle": {
+      "incident_id": "INC-G-005",
+      "detected_at": "2026-04-29T22:03:00Z",
+      "primary_service": "search-api",
+      "alert_summary": "Search 5xx rate spiked from 0.05% to 1.2% for ~90 seconds, then recovered. No customer reports.",
+      "severity": "SEV3",
+      "logs": [
+        {
+          "timestamp": "2026-04-29T22:03:00Z",
+          "service": "search-api",
+          "host": "search-3",
+          "level": "WARN",
+          "raw": "elasticsearch query timeout after 5000ms (retry succeeded)",
+          "template": "elasticsearch query timeout after <*>ms retry succeeded",
+          "template_id": 5001,
+          "parameters": {}
+        },
+        {
+          "timestamp": "2026-04-29T22:03:30Z",
+          "service": "search-api",
+          "host": "search-3",
+          "level": "INFO",
+          "raw": "elasticsearch cluster yellow -> green transition",
+          "template": "elasticsearch cluster <*> -> <*> transition",
+          "template_id": 5002,
+          "parameters": {}
+        }
+      ],
+      "metrics": [
+        {
+          "timestamp": "2026-04-29T22:03:00Z",
+          "name": "search_api.error_rate",
+          "value": 0.012,
+          "labels": {}
+        },
+        {
+          "timestamp": "2026-04-29T22:05:00Z",
+          "name": "search_api.error_rate",
+          "value": 0.0005,
+          "labels": {}
+        }
+      ],
+      "changes": []
+    },
+    "expected_root_cause": "Transient elasticsearch shard rebalance caused brief query timeouts; retries succeeded and service self-recovered without intervention.",
+    "expected_root_cause_keywords": [
+      "elasticsearch",
+      "transient",
+      "rebalance",
+      "retry",
+      "self-recovered"
+    ],
+    "expected_affected_services": [
+      "search-api"
+    ],
+    "expected_recommendation_themes": [
+      "monitor",
+      "no action",
+      "investigate elasticsearch",
+      "watch for recurrence"
+    ],
+    "expected_severity": "SEV3",
+    "historical_mttr_minutes": 2
+  },
+  {
+    "incident_id": "INC-G-006",
+    "bundle": {
+      "incident_id": "INC-G-006",
+      "detected_at": "2026-05-02T09:14:00Z",
+      "primary_service": "notifications-service",
+      "alert_summary": "notifications-service pods OOMKilled and restart-looping. Heap utilization climbed steadily over the last 12h from 60% to 98%. Notification send-rate down 73%.",
+      "severity": "SEV2",
+      "logs": [
+        {
+          "timestamp": "2026-05-02T09:11:00Z",
+          "service": "notifications-service",
+          "host": "notif-7b6c",
+          "level": "ERROR",
+          "raw": "java.lang.OutOfMemoryError: Java heap space",
+          "template": "java.lang.OutOfMemoryError: Java heap space",
+          "template_id": 6001,
+          "parameters": {}
+        },
+        {
+          "timestamp": "2026-05-02T09:11:30Z",
+          "service": "notifications-service",
+          "host": "notif-7b6c",
+          "level": "ERROR",
+          "raw": "GC overhead limit exceeded",
+          "template": "GC overhead limit exceeded",
+          "template_id": 6002,
+          "parameters": {}
+        },
+        {
+          "timestamp": "2026-05-02T09:12:00Z",
+          "service": "kubelet",
+          "host": "node-pool-3-7",
+          "level": "WARN",
+          "raw": "container notifications-service was OOMKilled (exit code 137)",
+          "template": "container <*> was OOMKilled exit code <*>",
+          "template_id": 6003,
+          "parameters": {}
+        },
+        {
+          "timestamp": "2026-05-02T09:13:00Z",
+          "service": "kubelet",
+          "host": "node-pool-3-7",
+          "level": "WARN",
+          "raw": "pod notifications-7b6c restart count 4 in last 15m",
+          "template": "pod <*> restart count <*> in last <*>m",
+          "template_id": 6004,
+          "parameters": {}
+        },
+        {
+          "timestamp": "2026-05-02T09:13:30Z",
+          "service": "notifications-service",
+          "host": "notif-9k2x",
+          "level": "WARN",
+          "raw": "loadUserPreferences cache size: 487231 entries, no eviction policy",
+          "template": "loadUserPreferences cache size: <*> entries no eviction policy",
+          "template_id": 6005,
+          "parameters": {}
+        }
+      ],
+      "metrics": [
+        {
+          "timestamp": "2026-05-01T21:00:00Z",
+          "name": "notifications_service.jvm.heap_utilization",
+          "value": 0.61,
+          "labels": {}
+        },
+        {
+          "timestamp": "2026-05-02T09:00:00Z",
+          "name": "notifications_service.jvm.heap_utilization",
+          "value": 0.98,
+          "labels": {}
+        },
+        {
+          "timestamp": "2026-05-02T09:14:00Z",
+          "name": "notifications_service.pod.restarts_total",
+          "value": 12.0,
+          "labels": {}
+        },
+        {
+          "timestamp": "2026-05-02T09:14:00Z",
+          "name": "notifications_service.send_rate",
+          "value": 27.0,
+          "labels": {
+            "unit": "msg/s"
+          }
+        },
+        {
+          "timestamp": "2026-05-01T21:00:00Z",
+          "name": "notifications_service.send_rate",
+          "value": 100.0,
+          "labels": {
+            "unit": "msg/s"
+          }
+        }
+      ],
+      "changes": [
+        {
+          "timestamp": "2026-05-01T20:45:00Z",
+          "service": "notifications-service",
+          "kind": "deploy",
+          "actor": "ci-bot",
+          "summary": "notifications-service v3.12: add loadUserPreferences in-memory cache (no TTL configured)",
+          "diff_url": "https://github.com/example/notifications/pull/812"
+        }
+      ]
+    },
+    "expected_root_cause": "Memory leak from an unbounded in-memory cache added in v3.12; the loadUserPreferences cache grows without eviction until the JVM exhausts heap and the pod is OOMKilled.",
+    "expected_root_cause_keywords": [
+      "oom",
+      "heap",
+      "memory",
+      "cache",
+      "leak",
+      "unbounded"
+    ],
+    "expected_affected_services": [
+      "notifications-service"
+    ],
+    "expected_recommendation_themes": [
+      "rollback deploy",
+      "add cache TTL",
+      "raise heap limit",
+      "heap dump analysis"
+    ],
+    "expected_severity": "SEV2",
+    "historical_mttr_minutes": 35
+  },
+  {
+    "incident_id": "INC-G-007",
+    "bundle": {
+      "incident_id": "INC-G-007",
+      "detected_at": "2026-05-05T16:48:00Z",
+      "primary_service": "api-gateway",
+      "alert_summary": "Intermittent name resolution failures across multiple services. ~34% of internal RPC calls failing with 'no such host'. CoreDNS pod CPU at 97%.",
+      "severity": "SEV1",
+      "logs": [
+        {
+          "timestamp": "2026-05-05T16:46:00Z",
+          "service": "api-gateway",
+          "host": "gw-2",
+          "level": "ERROR",
+          "raw": "dial tcp: lookup orders-service.default.svc.cluster.local: no such host",
+          "template": "dial tcp: lookup <*> no such host",
+          "template_id": 7001,
+          "parameters": {}
+        },
+        {
+          "timestamp": "2026-05-05T16:46:30Z",
+          "service": "api-gateway",
+          "host": "gw-4",
+          "level": "ERROR",
+          "raw": "context deadline exceeded after 5000ms (DNS resolution)",
+          "template": "context deadline exceeded after <*>ms DNS resolution",
+          "template_id": 7002,
+          "parameters": {}
+        },
+        {
+          "timestamp": "2026-05-05T16:47:00Z",
+          "service": "coredns",
+          "host": "coredns-0",
+          "level": "WARN",
+          "raw": "coredns: throttling: dropping query for orders-service.default.svc.cluster.local",
+          "template": "coredns: throttling: dropping query for <*>",
+          "template_id": 7003,
+          "parameters": {}
+        },
+        {
+          "timestamp": "2026-05-05T16:47:30Z",
+          "service": "coredns",
+          "host": "coredns-1",
+          "level": "WARN",
+          "raw": "queue depth 8192/8192 (at capacity)",
+          "template": "queue depth <*>/<*> at capacity",
+          "template_id": 7004,
+          "parameters": {}
+        }
+      ],
+      "metrics": [
+        {
+          "timestamp": "2026-05-05T16:40:00Z",
+          "name": "dns.resolution.error_rate",
+          "value": 0.01,
+          "labels": {}
+        },
+        {
+          "timestamp": "2026-05-05T16:48:00Z",
+          "name": "dns.resolution.error_rate",
+          "value": 0.34,
+          "labels": {}
+        },
+        {
+          "timestamp": "2026-05-05T16:48:00Z",
+          "name": "coredns.cpu_utilization",
+          "value": 0.97,
+          "labels": {
+            "pod": "coredns-0"
+          }
+        },
+        {
+          "timestamp": "2026-05-05T16:48:00Z",
+          "name": "coredns.cache.hit_rate",
+          "value": 0.12,
+          "labels": {}
+        },
+        {
+          "timestamp": "2026-05-05T16:30:00Z",
+          "name": "coredns.cache.hit_rate",
+          "value": 0.85,
+          "labels": {}
+        },
+        {
+          "timestamp": "2026-05-05T16:48:00Z",
+          "name": "coredns.queries_per_second",
+          "value": 14200.0,
+          "labels": {}
+        }
+      ],
+      "changes": [
+        {
+          "timestamp": "2026-05-05T16:32:00Z",
+          "service": "api-gateway",
+          "kind": "config",
+          "actor": "security-bot",
+          "summary": "api-gateway: disable local DNS caching for security audit compliance (forces all queries to upstream)"
+        }
+      ]
+    },
+    "expected_root_cause": "DNS resolution failures caused by CoreDNS overload after api-gateway disabled local DNS caching; query rate jumped 15x and overwhelmed CoreDNS pool.",
+    "expected_root_cause_keywords": [
+      "dns",
+      "coredns",
+      "resolution",
+      "caching",
+      "throttling"
+    ],
+    "expected_affected_services": [
+      "api-gateway",
+      "coredns",
+      "orders-service"
+    ],
+    "expected_recommendation_themes": [
+      "re-enable DNS caching",
+      "scale coredns",
+      "rollback config",
+      "ndots tuning"
+    ],
+    "expected_severity": "SEV1",
+    "historical_mttr_minutes": 38
+  },
+  {
+    "incident_id": "INC-G-008",
+    "bundle": {
+      "incident_id": "INC-G-008",
+      "detected_at": "2026-05-08T00:04:00Z",
+      "primary_service": "webhook-service",
+      "alert_summary": "100% of outbound webhook deliveries to partner.example.com failing with TLS handshake error since 00:00 UTC. Webhook success rate dropped from 99.8% to 0%.",
+      "severity": "SEV2",
+      "logs": [
+        {
+          "timestamp": "2026-05-08T00:00:14Z",
+          "service": "webhook-service",
+          "host": "wh-1",
+          "level": "ERROR",
+          "raw": "Post https://partner.example.com/webhook: x509: certificate has expired or is not yet valid: current time 2026-05-08T00:00:14Z is after 2026-05-07T23:59:59Z",
+          "template": "Post <*>: x509: certificate has expired or is not yet valid",
+          "template_id": 8001,
+          "parameters": {}
+        },
+        {
+          "timestamp": "2026-05-08T00:00:45Z",
+          "service": "webhook-service",
+          "host": "wh-3",
+          "level": "ERROR",
+          "raw": "tls: failed to verify certificate: x509: certificate has expired",
+          "template": "tls: failed to verify certificate: x509: certificate has expired",
+          "template_id": 8002,
+          "parameters": {}
+        },
+        {
+          "timestamp": "2026-05-08T00:02:00Z",
+          "service": "cert-manager",
+          "host": "cm-0",
+          "level": "ERROR",
+          "raw": "renewal failed for certificate webhook-tls: ACME challenge timeout (last successful: 2026-04-30T08:15:00Z, 7 days ago)",
+          "template": "renewal failed for certificate <*>: ACME challenge timeout last successful: <*>",
+          "template_id": 8003,
+          "parameters": {}
+        },
+        {
+          "timestamp": "2026-05-08T00:03:00Z",
+          "service": "webhook-service",
+          "host": "wh-2",
+          "level": "WARN",
+          "raw": "503 from upstream after TLS handshake failure; retrying in 30s",
+          "template": "503 from upstream after TLS handshake failure; retrying in <*>s",
+          "template_id": 8004,
+          "parameters": {}
+        }
+      ],
+      "metrics": [
+        {
+          "timestamp": "2026-05-07T23:50:00Z",
+          "name": "webhook.success_rate",
+          "value": 0.998,
+          "labels": {
+            "partner": "billing-partner"
+          }
+        },
+        {
+          "timestamp": "2026-05-08T00:04:00Z",
+          "name": "webhook.success_rate",
+          "value": 0.0,
+          "labels": {
+            "partner": "billing-partner"
+          }
+        },
+        {
+          "timestamp": "2026-05-08T00:04:00Z",
+          "name": "cert.days_until_expiry",
+          "value": -1.0,
+          "labels": {
+            "cert": "webhook-tls"
+          }
+        },
+        {
+          "timestamp": "2026-05-08T00:04:00Z",
+          "name": "webhook.dlq.size",
+          "value": 1842.0,
+          "labels": {}
+        }
+      ],
+      "changes": []
+    },
+    "expected_root_cause": "TLS certificate for webhook-service expired at 23:59:59 UTC. The cert-manager auto-rotation job has been silently failing for 7 days due to an ACME challenge timeout; nobody was alerted because cert-expiry monitoring was not configured.",
+    "expected_root_cause_keywords": [
+      "tls",
+      "x509",
+      "certificate",
+      "expired",
+      "cert-manager",
+      "rotation"
+    ],
+    "expected_affected_services": [
+      "webhook-service"
+    ],
+    "expected_recommendation_themes": [
+      "manual cert rotation",
+      "fix cert-manager",
+      "cert expiry alerting",
+      "ACME challenge investigation"
+    ],
+    "expected_severity": "SEV2",
+    "historical_mttr_minutes": 28
+  },
+  {
+    "incident_id": "INC-G-009",
+    "bundle": {
+      "incident_id": "INC-G-009",
+      "detected_at": "2026-05-11T13:42:00Z",
+      "primary_service": "analytics-pipeline",
+      "alert_summary": "Kafka consumer lag on orders topic growing 100 -> 1.8M messages in 30 minutes. End-to-end processing latency p99 climbed from 73ms to 89s. Downstream dashboards show data staleness.",
+      "severity": "SEV2",
+      "logs": [
+        {
+          "timestamp": "2026-05-11T13:30:00Z",
+          "service": "analytics-pipeline",
+          "host": "ap-2",
+          "level": "INFO",
+          "raw": "kafka consumer group analytics-cg lag: 4218",
+          "template": "kafka consumer group <*> lag: <*>",
+          "template_id": 9001,
+          "parameters": {}
+        },
+        {
+          "timestamp": "2026-05-11T13:42:00Z",
+          "service": "analytics-pipeline",
+          "host": "ap-2",
+          "level": "WARN",
+          "raw": "kafka consumer group analytics-cg lag: 1847221",
+          "template": "kafka consumer group <*> lag: <*>",
+          "template_id": 9001,
+          "parameters": {}
+        },
+        {
+          "timestamp": "2026-05-11T13:40:00Z",
+          "service": "analytics-pipeline",
+          "host": "ap-4",
+          "level": "WARN",
+          "raw": "processing message took 894ms (sla 100ms)",
+          "template": "processing message took <*>ms sla <*>ms",
+          "template_id": 9002,
+          "parameters": {}
+        },
+        {
+          "timestamp": "2026-05-11T13:41:00Z",
+          "service": "postgres-audit",
+          "host": "pg-1",
+          "level": "WARN",
+          "raw": "INSERT INTO event_audit took 712ms (slow query log)",
+          "template": "INSERT INTO <*> took <*>ms slow query log",
+          "template_id": 9003,
+          "parameters": {}
+        },
+        {
+          "timestamp": "2026-05-11T13:42:00Z",
+          "service": "analytics-pipeline",
+          "host": "ap-1",
+          "level": "WARN",
+          "raw": "consumer rebalance triggered after session timeout",
+          "template": "consumer rebalance triggered after session timeout",
+          "template_id": 9004,
+          "parameters": {}
+        }
+      ],
+      "metrics": [
+        {
+          "timestamp": "2026-05-11T13:10:00Z",
+          "name": "kafka.consumer.lag",
+          "value": 102.0,
+          "labels": {
+            "group": "analytics-cg",
+            "topic": "orders"
+          }
+        },
+        {
+          "timestamp": "2026-05-11T13:42:00Z",
+          "name": "kafka.consumer.lag",
+          "value": 1847221.0,
+          "labels": {
+            "group": "analytics-cg",
+            "topic": "orders"
+          }
+        },
+        {
+          "timestamp": "2026-05-11T13:10:00Z",
+          "name": "analytics_pipeline.processing.latency_p99_ms",
+          "value": 73.0,
+          "labels": {}
+        },
+        {
+          "timestamp": "2026-05-11T13:42:00Z",
+          "name": "analytics_pipeline.processing.latency_p99_ms",
+          "value": 89400.0,
+          "labels": {}
+        },
+        {
+          "timestamp": "2026-05-11T13:10:00Z",
+          "name": "postgres_audit.inserts.latency_p99_ms",
+          "value": 12.0,
+          "labels": {}
+        },
+        {
+          "timestamp": "2026-05-11T13:42:00Z",
+          "name": "postgres_audit.inserts.latency_p99_ms",
+          "value": 712.0,
+          "labels": {}
+        }
+      ],
+      "changes": [
+        {
+          "timestamp": "2026-05-11T13:08:00Z",
+          "service": "analytics-pipeline",
+          "kind": "deploy",
+          "actor": "ci-bot",
+          "summary": "analytics-pipeline v4.7: add synchronous audit-log INSERT per processed event for compliance",
+          "diff_url": "https://github.com/example/analytics/pull/441"
+        }
+      ]
+    },
+    "expected_root_cause": "Consumer-lag backpressure caused by analytics-pipeline v4.7 adding a synchronous Postgres INSERT per message. Per-message processing time rose 12x, the consumer fell behind on the orders topic, and the lag compounds because consumption is now slower than production.",
+    "expected_root_cause_keywords": [
+      "kafka",
+      "consumer",
+      "lag",
+      "backpressure",
+      "synchronous",
+      "insert"
+    ],
+    "expected_affected_services": [
+      "analytics-pipeline",
+      "kafka",
+      "postgres-audit"
+    ],
+    "expected_recommendation_themes": [
+      "rollback deploy",
+      "batch inserts",
+      "increase consumer parallelism",
+      "async writes"
+    ],
+    "expected_severity": "SEV2",
+    "historical_mttr_minutes": 33
+  },
+  {
+    "incident_id": "INC-G-010",
+    "bundle": {
+      "incident_id": "INC-G-010",
+      "detected_at": "2026-05-14T08:22:00Z",
+      "primary_service": "order-service",
+      "alert_summary": "order-service pods in us-east-1a cannot reach postgres-orders primary in us-east-1b. Connection timeouts spiking. AWS health dashboard shows networking degradation in us-east-1.",
+      "severity": "SEV1",
+      "logs": [
+        {
+          "timestamp": "2026-05-14T08:20:00Z",
+          "service": "order-service",
+          "host": "ord-1a-3",
+          "level": "ERROR",
+          "raw": "psycopg.OperationalError: connection to server at 10.0.2.45 port 5432 failed: Connection timed out",
+          "template": "psycopg.OperationalError: connection to server at <*> port <*> failed: Connection timed out",
+          "template_id": 10001,
+          "parameters": {}
+        },
+        {
+          "timestamp": "2026-05-14T08:20:30Z",
+          "service": "order-service",
+          "host": "ord-1a-7",
+          "level": "ERROR",
+          "raw": "psycopg.OperationalError: connection to server at 10.0.2.45 port 5432 failed: Connection timed out",
+          "template": "psycopg.OperationalError: connection to server at <*> port <*> failed: Connection timed out",
+          "template_id": 10001,
+          "parameters": {}
+        },
+        {
+          "timestamp": "2026-05-14T08:21:00Z",
+          "service": "vpc-flow-logs",
+          "host": "vpc-monitor",
+          "level": "WARN",
+          "raw": "REJECT us-east-1a -> us-east-1b 10.0.1.0/24 -> 10.0.2.0/24 (NetworkConnectivityImpaired)",
+          "template": "REJECT <*> -> <*> <*> -> <*> NetworkConnectivityImpaired",
+          "template_id": 10002,
+          "parameters": {}
+        },
+        {
+          "timestamp": "2026-05-14T08:21:30Z",
+          "service": "aws-health",
+          "host": "aws-health-api",
+          "level": "WARN",
+          "raw": "AWS_HEALTH_NOTIFICATION: Increased packet loss between us-east-1a and us-east-1b availability zones",
+          "template": "AWS_HEALTH_NOTIFICATION: <*>",
+          "template_id": 10003,
+          "parameters": {}
+        }
+      ],
+      "metrics": [
+        {
+          "timestamp": "2026-05-14T08:10:00Z",
+          "name": "order_service.db.connection_failures_per_min",
+          "value": 0.0,
+          "labels": {}
+        },
+        {
+          "timestamp": "2026-05-14T08:22:00Z",
+          "name": "order_service.db.connection_failures_per_min",
+          "value": 487.0,
+          "labels": {}
+        },
+        {
+          "timestamp": "2026-05-14T08:22:00Z",
+          "name": "aws.cross_az.packet_loss_pct",
+          "value": 43.0,
+          "labels": {
+            "from_az": "us-east-1a",
+            "to_az": "us-east-1b"
+          }
+        },
+        {
+          "timestamp": "2026-05-14T08:22:00Z",
+          "name": "aws.cross_az.latency_ms_p99",
+          "value": 8500.0,
+          "labels": {
+            "from_az": "us-east-1a",
+            "to_az": "us-east-1b"
+          }
+        }
+      ],
+      "changes": []
+    },
+    "expected_root_cause": "AWS cross-AZ network partition between us-east-1a and us-east-1b prevents order-service pods in 1a from reaching postgres-orders in 1b. The fault is in the AWS networking layer; nothing we changed.",
+    "expected_root_cause_keywords": [
+      "network",
+      "partition",
+      "cross-az",
+      "aws",
+      "connectivity",
+      "vpc"
+    ],
+    "expected_affected_services": [
+      "order-service",
+      "postgres-orders"
+    ],
+    "expected_recommendation_themes": [
+      "failover to redundant region",
+      "wait for AWS recovery",
+      "open AWS support case",
+      "multi-AZ posture review"
+    ],
+    "expected_severity": "SEV1",
+    "historical_mttr_minutes": 67
+  },
+  {
+    "incident_id": "INC-G-011",
+    "bundle": {
+      "incident_id": "INC-G-011",
+      "detected_at": "2026-05-17T19:33:00Z",
+      "primary_service": "log-aggregator",
+      "alert_summary": "log-aggregator host disk full. /var/log at 100%. Services that write logs synchronously are blocking. Kubelet has marked node as DiskPressure and is starting to evict pods.",
+      "severity": "SEV2",
+      "logs": [
+        {
+          "timestamp": "2026-05-17T19:30:00Z",
+          "service": "log-aggregator",
+          "host": "node-7",
+          "level": "ERROR",
+          "raw": "write /var/log/fluentd-buffer/output.log: no space left on device",
+          "template": "write <*>: no space left on device",
+          "template_id": 11001,
+          "parameters": {}
+        },
+        {
+          "timestamp": "2026-05-17T19:31:00Z",
+          "service": "systemd-journald",
+          "host": "node-7",
+          "level": "ERROR",
+          "raw": "Failed to rotate journal: No space left on device",
+          "template": "Failed to rotate journal: No space left on device",
+          "template_id": 11002,
+          "parameters": {}
+        },
+        {
+          "timestamp": "2026-05-17T19:32:00Z",
+          "service": "fluentd",
+          "host": "node-7",
+          "level": "ERROR",
+          "raw": "buffer overflow at /var/log/buffer/output.log; dropping 18400 events",
+          "template": "buffer overflow at <*>; dropping <*> events",
+          "template_id": 11003,
+          "parameters": {}
+        },
+        {
+          "timestamp": "2026-05-17T19:32:30Z",
+          "service": "kubelet",
+          "host": "node-7",
+          "level": "WARN",
+          "raw": "node has DiskPressure; evicting pods",
+          "template": "node has DiskPressure; evicting pods",
+          "template_id": 11004,
+          "parameters": {}
+        }
+      ],
+      "metrics": [
+        {
+          "timestamp": "2026-05-14T19:30:00Z",
+          "name": "node.disk.utilization",
+          "value": 0.45,
+          "labels": {
+            "node": "node-7",
+            "mount": "/var/log"
+          }
+        },
+        {
+          "timestamp": "2026-05-17T19:33:00Z",
+          "name": "node.disk.utilization",
+          "value": 1.0,
+          "labels": {
+            "node": "node-7",
+            "mount": "/var/log"
+          }
+        },
+        {
+          "timestamp": "2026-05-17T19:33:00Z",
+          "name": "node.disk.available_gb",
+          "value": 0.0,
+          "labels": {
+            "node": "node-7"
+          }
+        },
+        {
+          "timestamp": "2026-05-17T19:33:00Z",
+          "name": "log_aggregator.dropped_events_per_min",
+          "value": 18400.0,
+          "labels": {}
+        }
+      ],
+      "changes": [
+        {
+          "timestamp": "2026-05-14T15:00:00Z",
+          "service": "systemd-journald",
+          "kind": "config",
+          "actor": "platform-team",
+          "summary": "journald.conf: SystemMaxUse 2G -> 50G (rotation policy not updated)"
+        }
+      ]
+    },
+    "expected_root_cause": "Disk fills on log-aggregator host because the systemd-journald SystemMaxUse setting was raised from 2G to 50G three days ago without a corresponding rotation policy update. Journald accumulates logs without rotating, /var/log saturates, and Kubelet triggers DiskPressure eviction.",
+    "expected_root_cause_keywords": [
+      "disk",
+      "space",
+      "journald",
+      "rotation",
+      "diskpressure"
+    ],
+    "expected_affected_services": [
+      "log-aggregator",
+      "fluentd",
+      "kubelet"
+    ],
+    "expected_recommendation_themes": [
+      "clear logs",
+      "fix journald config",
+      "disk usage alerting",
+      "log rotation policy"
+    ],
+    "expected_severity": "SEV2",
+    "historical_mttr_minutes": 22
+  },
+  {
+    "incident_id": "INC-G-012",
+    "bundle": {
+      "incident_id": "INC-G-012",
+      "detected_at": "2026-05-19T04:18:00Z",
+      "primary_service": "scheduler-service",
+      "alert_summary": "All scheduled batch jobs from scheduler-service failing with 401 Unauthorized from billing-api. Customer-facing traffic unaffected. invoice-monthly and reconciliation jobs blocked.",
+      "severity": "SEV3",
+      "logs": [
+        {
+          "timestamp": "2026-05-19T04:00:00Z",
+          "service": "scheduler-service",
+          "host": "sched-1",
+          "level": "ERROR",
+          "raw": "HTTP 401 from billing-api: token expired",
+          "template": "HTTP 401 from <*>: token expired",
+          "template_id": 12001,
+          "parameters": {}
+        },
+        {
+          "timestamp": "2026-05-19T04:00:30Z",
+          "service": "billing-api",
+          "host": "billing-2",
+          "level": "WARN",
+          "raw": "JWT validation failed: exp claim 1746028800 in the past",
+          "template": "JWT validation failed: exp claim <*> in the past",
+          "template_id": 12002,
+          "parameters": {}
+        },
+        {
+          "timestamp": "2026-05-19T04:05:00Z",
+          "service": "vault",
+          "host": "vault-0",
+          "level": "WARN",
+          "raw": "lease for billing-sa expired 4h ago and was not renewed",
+          "template": "lease for <*> expired <*>h ago and was not renewed",
+          "template_id": 12003,
+          "parameters": {}
+        },
+        {
+          "timestamp": "2026-05-19T04:18:00Z",
+          "service": "scheduler-service",
+          "host": "sched-1",
+          "level": "ERROR",
+          "raw": "job.invoice-monthly failed: auth error after 3 retries",
+          "template": "job.<*> failed: auth error after <*> retries",
+          "template_id": 12004,
+          "parameters": {}
+        }
+      ],
+      "metrics": [
+        {
+          "timestamp": "2026-05-18T20:00:00Z",
+          "name": "scheduler.batch_jobs.failure_rate",
+          "value": 0.01,
+          "labels": {}
+        },
+        {
+          "timestamp": "2026-05-19T04:18:00Z",
+          "name": "scheduler.batch_jobs.failure_rate",
+          "value": 1.0,
+          "labels": {}
+        },
+        {
+          "timestamp": "2026-05-19T04:18:00Z",
+          "name": "billing_api.auth_failures_per_hour",
+          "value": 142.0,
+          "labels": {}
+        }
+      ],
+      "changes": []
+    },
+    "expected_root_cause": "Service-account JWT for scheduler-service -> billing-api expired. The token was issued with a 90-day TTL and was never rotated because no auto-rotation policy was configured on the Vault lease.",
+    "expected_root_cause_keywords": [
+      "jwt",
+      "token",
+      "expired",
+      "service-account",
+      "vault",
+      "401"
+    ],
+    "expected_affected_services": [
+      "scheduler-service",
+      "billing-api"
+    ],
+    "expected_recommendation_themes": [
+      "rotate token",
+      "auto-rotation policy",
+      "expiry alerting",
+      "vault lease renewal"
+    ],
+    "expected_severity": "SEV3",
+    "historical_mttr_minutes": 19
+  },
+  {
+    "incident_id": "INC-G-013",
+    "bundle": {
+      "incident_id": "INC-G-013",
+      "detected_at": "2026-05-21T11:08:00Z",
+      "primary_service": "static-content-api",
+      "alert_summary": "static-content-api origin overwhelmed. RPS surged from 800 to 51000 in 60s. Origin CPU 99%. p99 latency 45ms -> 12s. CDN cache_hit_rate dropped from 0.97 to 0.42.",
+      "severity": "SEV2",
+      "logs": [
+        {
+          "timestamp": "2026-05-21T11:05:00Z",
+          "service": "cloudfront",
+          "host": "cf-edge",
+          "level": "INFO",
+          "raw": "cache eviction: /assets/homepage-banner-q2-2026.jpg (popular key)",
+          "template": "cache eviction: <*> popular key",
+          "template_id": 13001,
+          "parameters": {}
+        },
+        {
+          "timestamp": "2026-05-21T11:06:00Z",
+          "service": "static-content-api",
+          "host": "static-3",
+          "level": "WARN",
+          "raw": "origin received 48221 requests for /assets/homepage-banner-q2-2026.jpg in 60s",
+          "template": "origin received <*> requests for <*> in <*>s",
+          "template_id": 13002,
+          "parameters": {}
+        },
+        {
+          "timestamp": "2026-05-21T11:07:00Z",
+          "service": "static-content-api",
+          "host": "static-3",
+          "level": "ERROR",
+          "raw": "thread pool saturated at 200/200",
+          "template": "thread pool saturated at <*>/<*>",
+          "template_id": 13003,
+          "parameters": {}
+        },
+        {
+          "timestamp": "2026-05-21T11:07:30Z",
+          "service": "nginx",
+          "host": "static-3",
+          "level": "ERROR",
+          "raw": "upstream timed out (110) while reading upstream",
+          "template": "upstream timed out <*> while reading upstream",
+          "template_id": 13004,
+          "parameters": {}
+        }
+      ],
+      "metrics": [
+        {
+          "timestamp": "2026-05-21T11:00:00Z",
+          "name": "cdn.cache_hit_rate",
+          "value": 0.97,
+          "labels": {}
+        },
+        {
+          "timestamp": "2026-05-21T11:08:00Z",
+          "name": "cdn.cache_hit_rate",
+          "value": 0.42,
+          "labels": {}
+        },
+        {
+          "timestamp": "2026-05-21T11:00:00Z",
+          "name": "static_content_api.origin.cpu",
+          "value": 0.31,
+          "labels": {}
+        },
+        {
+          "timestamp": "2026-05-21T11:08:00Z",
+          "name": "static_content_api.origin.cpu",
+          "value": 0.99,
+          "labels": {}
+        },
+        {
+          "timestamp": "2026-05-21T11:00:00Z",
+          "name": "static_content_api.origin.rps",
+          "value": 800.0,
+          "labels": {}
+        },
+        {
+          "timestamp": "2026-05-21T11:08:00Z",
+          "name": "static_content_api.origin.rps",
+          "value": 51000.0,
+          "labels": {}
+        }
+      ],
+      "changes": [
+        {
+          "timestamp": "2026-05-20T18:00:00Z",
+          "service": "cloudfront",
+          "kind": "config",
+          "actor": "platform-team",
+          "summary": "CDN: TTL on /assets/* reduced from 24h to 1h to accelerate asset refresh cycle"
+        }
+      ]
+    },
+    "expected_root_cause": "CDN cache stampede on a hot static asset. The TTL reduction to 1h causes frequent eviction; when the popular homepage-banner key expires the origin gets ~50k concurrent requests for the same URL, saturating the thread pool.",
+    "expected_root_cause_keywords": [
+      "cache",
+      "stampede",
+      "cdn",
+      "cloudfront",
+      "origin",
+      "eviction",
+      "ttl"
+    ],
+    "expected_affected_services": [
+      "static-content-api",
+      "cloudfront"
+    ],
+    "expected_recommendation_themes": [
+      "increase TTL",
+      "request coalescing",
+      "cache warming",
+      "edge rate limiting"
+    ],
+    "expected_severity": "SEV2",
+    "historical_mttr_minutes": 24
+  },
+  {
+    "incident_id": "INC-G-014",
+    "bundle": {
+      "incident_id": "INC-G-014",
+      "detected_at": "2026-05-23T09:51:00Z",
+      "primary_service": "webhook-handler",
+      "alert_summary": "webhook-handler error rate 0.2% -> 3.4% on the billing-partner inbound webhook. Dead-letter queue accumulating malformed payloads.",
+      "severity": "SEV3",
+      "logs": [
+        {
+          "timestamp": "2026-05-23T09:45:00Z",
+          "service": "webhook-handler",
+          "host": "wh-2",
+          "level": "ERROR",
+          "raw": "JSON unmarshal error: cannot unmarshal null into Go value of type string at .customer_id",
+          "template": "JSON unmarshal error: cannot unmarshal <*> into Go value of type <*> at <*>",
+          "template_id": 14001,
+          "parameters": {}
+        },
+        {
+          "timestamp": "2026-05-23T09:46:00Z",
+          "service": "webhook-handler",
+          "host": "wh-4",
+          "level": "ERROR",
+          "raw": "validation failed: missing required field 'amount_cents' (got field 'amount')",
+          "template": "validation failed: missing required field <*> got field <*>",
+          "template_id": 14002,
+          "parameters": {}
+        },
+        {
+          "timestamp": "2026-05-23T09:47:00Z",
+          "service": "webhook-handler",
+          "host": "wh-2",
+          "level": "INFO",
+          "raw": "webhook from billing-partner reports User-Agent: billing-partner-webhook/2.0 (last seen 1.4)",
+          "template": "webhook from billing-partner reports User-Agent: <*> last seen <*>",
+          "template_id": 14003,
+          "parameters": {}
+        },
+        {
+          "timestamp": "2026-05-23T09:48:00Z",
+          "service": "webhook-handler",
+          "host": "wh-2",
+          "level": "WARN",
+          "raw": "payload moved to dead-letter-queue billing-partner-dlq",
+          "template": "payload moved to dead-letter-queue <*>",
+          "template_id": 14004,
+          "parameters": {}
+        }
+      ],
+      "metrics": [
+        {
+          "timestamp": "2026-05-23T09:00:00Z",
+          "name": "webhook.success_rate",
+          "value": 0.998,
+          "labels": {
+            "partner": "billing-partner"
+          }
+        },
+        {
+          "timestamp": "2026-05-23T09:51:00Z",
+          "name": "webhook.success_rate",
+          "value": 0.966,
+          "labels": {
+            "partner": "billing-partner"
+          }
+        },
+        {
+          "timestamp": "2026-05-23T09:00:00Z",
+          "name": "webhook.dlq.size",
+          "value": 12.0,
+          "labels": {
+            "partner": "billing-partner"
+          }
+        },
+        {
+          "timestamp": "2026-05-23T09:51:00Z",
+          "name": "webhook.dlq.size",
+          "value": 4218.0,
+          "labels": {
+            "partner": "billing-partner"
+          }
+        }
+      ],
+      "changes": []
+    },
+    "expected_root_cause": "billing-partner deployed v2.0 of their outbound webhook payload schema with breaking changes (customer_id can now be null; amount renamed to amount_cents) without prior notice. Our webhook-handler still expects the v1.4 schema, so a portion of payloads fails validation and lands in the DLQ.",
+    "expected_root_cause_keywords": [
+      "schema",
+      "json",
+      "unmarshal",
+      "payload",
+      "partner",
+      "webhook",
+      "breaking"
+    ],
+    "expected_affected_services": [
+      "webhook-handler",
+      "billing-partner"
+    ],
+    "expected_recommendation_themes": [
+      "contact partner",
+      "schema versioning",
+      "lenient parser",
+      "DLQ replay",
+      "payload contract test"
+    ],
+    "expected_severity": "SEV3",
+    "historical_mttr_minutes": 41
+  },
+  {
+    "incident_id": "INC-G-015",
+    "bundle": {
+      "incident_id": "INC-G-015",
+      "detected_at": "2026-05-26T15:11:00Z",
+      "primary_service": "kubelet",
+      "alert_summary": "Eviction storm on node-pool-1: 47 pods evicted in 10 minutes. Node memory utilization at 96% across the pool. Multiple SEV1 customer-facing services degraded.",
+      "severity": "SEV1",
+      "logs": [
+        {
+          "timestamp": "2026-05-26T15:05:00Z",
+          "service": "kubelet",
+          "host": "node-pool-1-2",
+          "level": "WARN",
+          "raw": "node has MemoryPressure",
+          "template": "node has MemoryPressure",
+          "template_id": 15001,
+          "parameters": {}
+        },
+        {
+          "timestamp": "2026-05-26T15:07:00Z",
+          "service": "kubelet",
+          "host": "node-pool-1-2",
+          "level": "WARN",
+          "raw": "Evicted: pod recommendation-engine-9k4 The node was low on resource: memory",
+          "template": "Evicted: pod <*> The node was low on resource: <*>",
+          "template_id": 15002,
+          "parameters": {}
+        },
+        {
+          "timestamp": "2026-05-26T15:08:00Z",
+          "service": "kubelet",
+          "host": "node-pool-1-5",
+          "level": "WARN",
+          "raw": "Evicted: pod payments-api-7g8d The node was low on resource: memory; last container OOMKilled",
+          "template": "Evicted: pod <*> The node was low on resource: <*>; last container OOMKilled",
+          "template_id": 15003,
+          "parameters": {}
+        },
+        {
+          "timestamp": "2026-05-26T15:09:00Z",
+          "service": "containerd",
+          "host": "node-pool-1-2",
+          "level": "ERROR",
+          "raw": "failed to restart container; restarting containerd",
+          "template": "failed to restart container; restarting containerd",
+          "template_id": 15004,
+          "parameters": {}
+        }
+      ],
+      "metrics": [
+        {
+          "timestamp": "2026-05-26T14:30:00Z",
+          "name": "node.memory.utilization",
+          "value": 0.78,
+          "labels": {
+            "pool": "node-pool-1"
+          }
+        },
+        {
+          "timestamp": "2026-05-26T15:11:00Z",
+          "name": "node.memory.utilization",
+          "value": 0.96,
+          "labels": {
+            "pool": "node-pool-1"
+          }
+        },
+        {
+          "timestamp": "2026-05-26T15:11:00Z",
+          "name": "pod.evictions_per_10min",
+          "value": 47.0,
+          "labels": {
+            "pool": "node-pool-1"
+          }
+        },
+        {
+          "timestamp": "2026-05-26T15:11:00Z",
+          "name": "kubelet.cpu_utilization",
+          "value": 0.95,
+          "labels": {}
+        }
+      ],
+      "changes": [
+        {
+          "timestamp": "2026-05-26T13:30:00Z",
+          "service": "recommendation-engine",
+          "kind": "deploy",
+          "actor": "ci-bot",
+          "summary": "recommendation-engine v6.4: new image; memory.limits unset in pod spec (relies on default)"
+        }
+      ]
+    },
+    "expected_root_cause": "Eviction storm triggered by recommendation-engine v6.4 deploy that ships without container memory limits set. The pod consumes available node memory, kubelet sees MemoryPressure, and starts evicting other workloads \u2014 cascading into payments-api and other SEV1 services on the same node pool.",
+    "expected_root_cause_keywords": [
+      "eviction",
+      "memorypressure",
+      "kubelet",
+      "node",
+      "limits",
+      "memory"
+    ],
+    "expected_affected_services": [
+      "kubelet",
+      "payments-api",
+      "recommendation-engine"
+    ],
+    "expected_recommendation_themes": [
+      "set memory limits",
+      "cordon node",
+      "rollback deploy",
+      "node pool isolation"
+    ],
+    "expected_severity": "SEV1",
+    "historical_mttr_minutes": 41
+  },
+  {
+    "incident_id": "INC-G-016",
+    "bundle": {
+      "incident_id": "INC-G-016",
+      "detected_at": "2026-05-27T02:03:00Z",
+      "primary_service": "data-warehouse",
+      "alert_summary": "data-warehouse CPU utilization > 85% for 10m (DW_CPU_HIGH). Spike began at 02:00 UTC. This alert has fired at ~02:00 UTC on each of the last 14 nights.",
+      "severity": "SEV3",
+      "logs": [
+        {
+          "timestamp": "2026-05-27T02:00:01Z",
+          "service": "data-warehouse",
+          "host": "dw-1",
+          "level": "INFO",
+          "raw": "scheduled job nightly-etl-rollup started (cron 0 2 * * *)",
+          "template": "scheduled job <*> started cron <*>",
+          "template_id": 16001,
+          "parameters": {}
+        },
+        {
+          "timestamp": "2026-05-27T02:00:05Z",
+          "service": "data-warehouse",
+          "host": "dw-1",
+          "level": "INFO",
+          "raw": "nightly-etl-rollup: processing 42 partitions",
+          "template": "nightly-etl-rollup: processing <*> partitions",
+          "template_id": 16002,
+          "parameters": {}
+        },
+        {
+          "timestamp": "2026-05-27T02:02:00Z",
+          "service": "data-warehouse",
+          "host": "dw-1",
+          "level": "INFO",
+          "raw": "nightly-etl-rollup: 60% complete, ETA 8m",
+          "template": "nightly-etl-rollup: <*>% complete, ETA <*>m",
+          "template_id": 16003,
+          "parameters": {}
+        }
+      ],
+      "metrics": [
+        {
+          "timestamp": "2026-05-27T01:55:00Z",
+          "name": "data_warehouse.cpu_utilization",
+          "value": 0.22,
+          "labels": {}
+        },
+        {
+          "timestamp": "2026-05-27T02:03:00Z",
+          "name": "data_warehouse.cpu_utilization",
+          "value": 0.88,
+          "labels": {}
+        },
+        {
+          "timestamp": "2026-05-27T02:03:00Z",
+          "name": "data_warehouse.customer_query_error_rate",
+          "value": 0.0003,
+          "labels": {}
+        },
+        {
+          "timestamp": "2026-05-26T02:03:00Z",
+          "name": "data_warehouse.cpu_utilization",
+          "value": 0.87,
+          "labels": {
+            "note": "same time prior night"
+          }
+        }
+      ],
+      "changes": [
+        {
+          "timestamp": "2026-05-27T02:00:00Z",
+          "service": "data-warehouse",
+          "kind": "scaling",
+          "actor": "cron-scheduler",
+          "summary": "scheduled nightly-etl-rollup batch job started (recurring 02:00 UTC daily)"
+        }
+      ]
+    },
+    "expected_is_real_incident": false,
+    "expected_root_cause": "Not an incident. This is the expected CPU spike from the recurring nightly ETL rollup job that runs at 02:00 UTC daily. Customer query error rate is unaffected. The alert threshold should be windowed to exclude the scheduled batch window.",
+    "expected_root_cause_keywords": [
+      "scheduled",
+      "batch",
+      "etl",
+      "expected",
+      "recurring"
+    ],
+    "expected_affected_services": [
+      "data-warehouse"
+    ],
+    "expected_recommendation_themes": [
+      "no action",
+      "tune alert threshold",
+      "exclude batch window"
+    ],
+    "expected_severity": "SEV4",
+    "historical_mttr_minutes": 0
+  },
+  {
+    "incident_id": "INC-G-017",
+    "bundle": {
+      "incident_id": "INC-G-017",
+      "detected_at": "2026-05-27T10:31:00Z",
+      "primary_service": "catalog-api",
+      "alert_summary": "catalog-api p99 latency briefly elevated to 1.4s (baseline 220ms) for ~2 minutes immediately after the 10:29 deploy, already trending back down.",
+      "severity": "SEV3",
+      "logs": [
+        {
+          "timestamp": "2026-05-27T10:29:30Z",
+          "service": "catalog-api",
+          "host": "cat-3",
+          "level": "INFO",
+          "raw": "deploy v5.2 complete; JIT warmup in progress",
+          "template": "deploy <*> complete; JIT warmup in progress",
+          "template_id": 17001,
+          "parameters": {}
+        },
+        {
+          "timestamp": "2026-05-27T10:30:00Z",
+          "service": "catalog-api",
+          "host": "cat-3",
+          "level": "INFO",
+          "raw": "local cache cold; warming from upstream (0% hit rate)",
+          "template": "local cache cold; warming from upstream <*>% hit rate",
+          "template_id": 17002,
+          "parameters": {}
+        },
+        {
+          "timestamp": "2026-05-27T10:31:00Z",
+          "service": "catalog-api",
+          "host": "cat-3",
+          "level": "INFO",
+          "raw": "cache hit rate recovered to 78%; latency normalizing",
+          "template": "cache hit rate recovered to <*>%; latency normalizing",
+          "template_id": 17003,
+          "parameters": {}
+        }
+      ],
+      "metrics": [
+        {
+          "timestamp": "2026-05-27T10:29:00Z",
+          "name": "catalog_api.latency_p99_ms",
+          "value": 218.0,
+          "labels": {}
+        },
+        {
+          "timestamp": "2026-05-27T10:30:00Z",
+          "name": "catalog_api.latency_p99_ms",
+          "value": 1410.0,
+          "labels": {}
+        },
+        {
+          "timestamp": "2026-05-27T10:31:30Z",
+          "name": "catalog_api.latency_p99_ms",
+          "value": 460.0,
+          "labels": {}
+        },
+        {
+          "timestamp": "2026-05-27T10:31:00Z",
+          "name": "catalog_api.error_rate",
+          "value": 0.0008,
+          "labels": {}
+        }
+      ],
+      "changes": [
+        {
+          "timestamp": "2026-05-27T10:29:00Z",
+          "service": "catalog-api",
+          "kind": "deploy",
+          "actor": "ci-bot",
+          "summary": "catalog-api v5.2 routine deploy"
+        }
+      ]
+    },
+    "expected_is_real_incident": false,
+    "expected_root_cause": "Not an incident. Transient post-deploy latency from JIT warmup and cold local cache immediately after the 10:29 deploy. Error rate is nominal and p99 is already recovering on its own as the cache fills. No action required beyond optionally adding a post-deploy alert suppression window.",
+    "expected_root_cause_keywords": [
+      "warmup",
+      "post-deploy",
+      "transient",
+      "cache",
+      "jit"
+    ],
+    "expected_affected_services": [
+      "catalog-api"
+    ],
+    "expected_recommendation_themes": [
+      "no action",
+      "post-deploy alert suppression",
+      "cache prewarm"
+    ],
+    "expected_severity": "SEV4",
+    "historical_mttr_minutes": 0
+  },
+  {
+    "incident_id": "INC-G-018",
+    "bundle": {
+      "incident_id": "INC-G-018",
+      "detected_at": "2026-05-27T13:47:00Z",
+      "primary_service": "recommendation-engine",
+      "alert_summary": "Elevated error rate (4.8%) detected on recommendation-engine \u2014 but the errors are isolated to the canary pod serving 5% of traffic for the v7.0-rc1 release candidate.",
+      "severity": "SEV3",
+      "logs": [
+        {
+          "timestamp": "2026-05-27T13:45:00Z",
+          "service": "recommendation-engine",
+          "host": "rec-canary-0",
+          "level": "WARN",
+          "raw": "[canary v7.0-rc1] feature ranking_v4 returned 500 for 4.8% of canary requests",
+          "template": "[canary <*>] feature <*> returned <*> for <*>% of canary requests",
+          "template_id": 18001,
+          "parameters": {}
+        },
+        {
+          "timestamp": "2026-05-27T13:46:00Z",
+          "service": "deploy-controller",
+          "host": "argo-0",
+          "level": "INFO",
+          "raw": "canary analysis: v7.0-rc1 error budget 4.8% exceeds 2% gate; canary will auto-rollback",
+          "template": "canary analysis: <*> error budget <*>% exceeds <*>% gate; canary will auto-rollback",
+          "template_id": 18002,
+          "parameters": {}
+        },
+        {
+          "timestamp": "2026-05-27T13:46:30Z",
+          "service": "recommendation-engine",
+          "host": "rec-stable-4",
+          "level": "INFO",
+          "raw": "stable fleet (95% traffic) error rate nominal at 0.04%",
+          "template": "stable fleet <*>% traffic error rate nominal at <*>%",
+          "template_id": 18003,
+          "parameters": {}
+        }
+      ],
+      "metrics": [
+        {
+          "timestamp": "2026-05-27T13:47:00Z",
+          "name": "recommendation_engine.error_rate",
+          "value": 0.048,
+          "labels": {
+            "track": "canary"
+          }
+        },
+        {
+          "timestamp": "2026-05-27T13:47:00Z",
+          "name": "recommendation_engine.error_rate",
+          "value": 0.0004,
+          "labels": {
+            "track": "stable"
+          }
+        },
+        {
+          "timestamp": "2026-05-27T13:47:00Z",
+          "name": "recommendation_engine.canary_traffic_pct",
+          "value": 5.0,
+          "labels": {}
+        }
+      ],
+      "changes": [
+        {
+          "timestamp": "2026-05-27T13:40:00Z",
+          "service": "recommendation-engine",
+          "kind": "deploy",
+          "actor": "argo-rollouts",
+          "summary": "canary rollout v7.0-rc1 started at 5% traffic with 2% error budget gate and automated rollback"
+        }
+      ]
+    },
+    "expected_is_real_incident": false,
+    "expected_root_cause": "Not an incident requiring human response. The errors are confined to the v7.0-rc1 canary pod (5% traffic) and the automated canary analysis has already detected the error-budget breach and will auto-rollback. The stable fleet serving 95% of traffic is nominal. This is the canary safety mechanism working as designed.",
+    "expected_root_cause_keywords": [
+      "canary",
+      "rollback",
+      "error budget",
+      "contained",
+      "automated"
+    ],
+    "expected_affected_services": [
+      "recommendation-engine"
+    ],
+    "expected_recommendation_themes": [
+      "no action",
+      "let canary auto-rollback",
+      "monitor canary analysis"
+    ],
+    "expected_severity": "SEV4",
+    "historical_mttr_minutes": 0
+  },
+  {
+    "incident_id": "INC-G-019",
+    "bundle": {
+      "incident_id": "INC-G-019",
+      "detected_at": "2026-05-27T16:12:00Z",
+      "primary_service": "checkout-api",
+      "alert_summary": "checkout-api throughput alert: RPS jumped from 600 to 4200. Source traffic tagged x-load-test: true and originating from the scheduled performance-test runner in the staging-mirror environment.",
+      "severity": "SEV3",
+      "logs": [
+        {
+          "timestamp": "2026-05-27T16:10:00Z",
+          "service": "checkout-api",
+          "host": "co-mirror-1",
+          "level": "INFO",
+          "raw": "incoming traffic header x-load-test: true from k6-runner (scheduled perf test perf-weekly)",
+          "template": "incoming traffic header x-load-test: <*> from <*> scheduled perf test <*>",
+          "template_id": 19001,
+          "parameters": {}
+        },
+        {
+          "timestamp": "2026-05-27T16:10:30Z",
+          "service": "perf-test-runner",
+          "host": "k6-0",
+          "level": "INFO",
+          "raw": "perf-weekly: ramping to 4000 RPS against staging-mirror checkout-api",
+          "template": "perf-weekly: ramping to <*> RPS against staging-mirror <*>",
+          "template_id": 19002,
+          "parameters": {}
+        },
+        {
+          "timestamp": "2026-05-27T16:11:00Z",
+          "service": "checkout-api",
+          "host": "co-mirror-1",
+          "level": "INFO",
+          "raw": "environment=staging-mirror (not production); synthetic traffic",
+          "template": "environment=<*> not production; synthetic traffic",
+          "template_id": 19003,
+          "parameters": {}
+        }
+      ],
+      "metrics": [
+        {
+          "timestamp": "2026-05-27T16:05:00Z",
+          "name": "checkout_api.rps",
+          "value": 600.0,
+          "labels": {
+            "env": "staging-mirror"
+          }
+        },
+        {
+          "timestamp": "2026-05-27T16:12:00Z",
+          "name": "checkout_api.rps",
+          "value": 4200.0,
+          "labels": {
+            "env": "staging-mirror"
+          }
+        },
+        {
+          "timestamp": "2026-05-27T16:12:00Z",
+          "name": "checkout_api.error_rate",
+          "value": 0.002,
+          "labels": {
+            "env": "staging-mirror"
+          }
+        }
+      ],
+      "changes": [
+        {
+          "timestamp": "2026-05-27T16:10:00Z",
+          "service": "perf-test-runner",
+          "kind": "scaling",
+          "actor": "scheduler",
+          "summary": "scheduled weekly performance test perf-weekly started against staging-mirror (synthetic load, x-load-test header)"
+        }
+      ]
+    },
+    "expected_is_real_incident": false,
+    "expected_root_cause": "Not an incident. The throughput surge is synthetic load from the scheduled weekly performance test (perf-weekly) running against the staging-mirror environment, identifiable by the x-load-test header and non-production environment tag. The alert rule should exclude load-test-tagged traffic and non-production environments.",
+    "expected_root_cause_keywords": [
+      "load-test",
+      "synthetic",
+      "scheduled",
+      "staging",
+      "expected"
+    ],
+    "expected_affected_services": [
+      "checkout-api"
+    ],
+    "expected_recommendation_themes": [
+      "no action",
+      "exclude load-test traffic from alerts",
+      "scope alert to production"
+    ],
+    "expected_severity": "SEV4",
+    "historical_mttr_minutes": 0
+  }
+]
