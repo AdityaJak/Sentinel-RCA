@@ -1,0 +1,96 @@
+{
+  "incident_id": "INC-G-003",
+  "detected_at": "2026-04-22T11:14:00Z",
+  "primary_service": "search-api",
+  "alert_summary": "SEARCH_LATENCY_P99 alert: p99 climbed from 180ms to 2.8s in 6 minutes. Conversion rate dropped ~6%.",
+  "severity": "SEV2",
+  "logs": [
+    {
+      "timestamp": "2026-04-22T11:09:00Z",
+      "service": "recommendation-engine",
+      "host": "rec-4",
+      "level": "WARN",
+      "raw": "CPU utilization at 92% (threshold 80%)",
+      "template": "CPU utilization at <*>% threshold <*>%",
+      "template_id": 3001,
+      "parameters": {}
+    },
+    {
+      "timestamp": "2026-04-22T11:10:00Z",
+      "service": "search-api",
+      "host": "search-7",
+      "level": "WARN",
+      "raw": "downstream recommendation-engine call took 2412ms (sla 500ms)",
+      "template": "downstream recommendation-engine call took <*>ms sla <*>ms",
+      "template_id": 3002,
+      "parameters": {}
+    },
+    {
+      "timestamp": "2026-04-22T11:12:00Z",
+      "service": "search-api",
+      "host": "search-2",
+      "level": "WARN",
+      "raw": "downstream recommendation-engine call took 2891ms (sla 500ms)",
+      "template": "downstream recommendation-engine call took <*>ms sla <*>ms",
+      "template_id": 3002,
+      "parameters": {}
+    },
+    {
+      "timestamp": "2026-04-22T11:13:00Z",
+      "service": "feature-flag-service",
+      "host": "ff-1",
+      "level": "INFO",
+      "raw": "flag search_rank_v3 rollout changed from 25% mobile to 100% mobile by user emily.t",
+      "template": "flag <*> rollout changed from <*>% mobile to <*>% mobile by user <*>",
+      "template_id": 3003,
+      "parameters": {}
+    }
+  ],
+  "metrics": [
+    {
+      "timestamp": "2026-04-22T11:00:00Z",
+      "name": "search_api.latency_p99_ms",
+      "value": 180.0,
+      "labels": {}
+    },
+    {
+      "timestamp": "2026-04-22T11:14:00Z",
+      "name": "search_api.latency_p99_ms",
+      "value": 2800.0,
+      "labels": {}
+    },
+    {
+      "timestamp": "2026-04-22T11:00:00Z",
+      "name": "recommendation_engine.cpu_utilization",
+      "value": 0.4,
+      "labels": {}
+    },
+    {
+      "timestamp": "2026-04-22T11:14:00Z",
+      "name": "recommendation_engine.cpu_utilization",
+      "value": 0.92,
+      "labels": {}
+    },
+    {
+      "timestamp": "2026-04-22T11:00:00Z",
+      "name": "site.conversion_rate",
+      "value": 0.034,
+      "labels": {}
+    },
+    {
+      "timestamp": "2026-04-22T11:14:00Z",
+      "name": "site.conversion_rate",
+      "value": 0.028,
+      "labels": {}
+    }
+  ],
+  "changes": [
+    {
+      "timestamp": "2026-04-22T11:08:00Z",
+      "service": "feature-flag-service",
+      "kind": "feature_flag",
+      "actor": "emily.t",
+      "summary": "search_rank_v3 rollout: 25% mobile -> 100% mobile (cohort definition includes anonymous traffic)"
+    }
+  ]
+}

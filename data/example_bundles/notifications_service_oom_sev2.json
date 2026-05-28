@@ -1,0 +1,105 @@
+{
+  "incident_id": "INC-G-006",
+  "detected_at": "2026-05-02T09:14:00Z",
+  "primary_service": "notifications-service",
+  "alert_summary": "notifications-service pods OOMKilled and restart-looping. Heap utilization climbed steadily over the last 12h from 60% to 98%. Notification send-rate down 73%.",
+  "severity": "SEV2",
+  "logs": [
+    {
+      "timestamp": "2026-05-02T09:11:00Z",
+      "service": "notifications-service",
+      "host": "notif-7b6c",
+      "level": "ERROR",
+      "raw": "java.lang.OutOfMemoryError: Java heap space",
+      "template": "java.lang.OutOfMemoryError: Java heap space",
+      "template_id": 6001,
+      "parameters": {}
+    },
+    {
+      "timestamp": "2026-05-02T09:11:30Z",
+      "service": "notifications-service",
+      "host": "notif-7b6c",
+      "level": "ERROR",
+      "raw": "GC overhead limit exceeded",
+      "template": "GC overhead limit exceeded",
+      "template_id": 6002,
+      "parameters": {}
+    },
+    {
+      "timestamp": "2026-05-02T09:12:00Z",
+      "service": "kubelet",
+      "host": "node-pool-3-7",
+      "level": "WARN",
+      "raw": "container notifications-service was OOMKilled (exit code 137)",
+      "template": "container <*> was OOMKilled exit code <*>",
+      "template_id": 6003,
+      "parameters": {}
+    },
+    {
+      "timestamp": "2026-05-02T09:13:00Z",
+      "service": "kubelet",
+      "host": "node-pool-3-7",
+      "level": "WARN",
+      "raw": "pod notifications-7b6c restart count 4 in last 15m",
+      "template": "pod <*> restart count <*> in last <*>m",
+      "template_id": 6004,
+      "parameters": {}
+    },
+    {
+      "timestamp": "2026-05-02T09:13:30Z",
+      "service": "notifications-service",
+      "host": "notif-9k2x",
+      "level": "WARN",
+      "raw": "loadUserPreferences cache size: 487231 entries, no eviction policy",
+      "template": "loadUserPreferences cache size: <*> entries no eviction policy",
+      "template_id": 6005,
+      "parameters": {}
+    }
+  ],
+  "metrics": [
+    {
+      "timestamp": "2026-05-01T21:00:00Z",
+      "name": "notifications_service.jvm.heap_utilization",
+      "value": 0.61,
+      "labels": {}
+    },
+    {
+      "timestamp": "2026-05-02T09:00:00Z",
+      "name": "notifications_service.jvm.heap_utilization",
+      "value": 0.98,
+      "labels": {}
+    },
+    {
+      "timestamp": "2026-05-02T09:14:00Z",
+      "name": "notifications_service.pod.restarts_total",
+      "value": 12.0,
+      "labels": {}
+    },
+    {
+      "timestamp": "2026-05-02T09:14:00Z",
+      "name": "notifications_service.send_rate",
+      "value": 27.0,
+      "labels": {
+        "unit": "msg/s"
+      }
+    },
+    {
+      "timestamp": "2026-05-01T21:00:00Z",
+      "name": "notifications_service.send_rate",
+      "value": 100.0,
+      "labels": {
+        "unit": "msg/s"
+      }
+    }
+  ],
+  "changes": [
+    {
+      "timestamp": "2026-05-01T20:45:00Z",
+      "service": "notifications-service",
+      "kind": "deploy",
+      "actor": "ci-bot",
+      "summary": "notifications-service v3.12: add loadUserPreferences in-memory cache (no TTL configured)",
+      "diff_url": "https://github.com/example/notifications/pull/812"
+    }
+  ]
+}

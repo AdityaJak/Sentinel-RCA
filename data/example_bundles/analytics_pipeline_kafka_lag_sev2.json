@@ -1,0 +1,113 @@
+{
+  "incident_id": "INC-G-009",
+  "detected_at": "2026-05-11T13:42:00Z",
+  "primary_service": "analytics-pipeline",
+  "alert_summary": "Kafka consumer lag on orders topic growing 100 -> 1.8M messages in 30 minutes. End-to-end processing latency p99 climbed from 73ms to 89s. Downstream dashboards show data staleness.",
+  "severity": "SEV2",
+  "logs": [
+    {
+      "timestamp": "2026-05-11T13:30:00Z",
+      "service": "analytics-pipeline",
+      "host": "ap-2",
+      "level": "INFO",
+      "raw": "kafka consumer group analytics-cg lag: 4218",
+      "template": "kafka consumer group <*> lag: <*>",
+      "template_id": 9001,
+      "parameters": {}
+    },
+    {
+      "timestamp": "2026-05-11T13:42:00Z",
+      "service": "analytics-pipeline",
+      "host": "ap-2",
+      "level": "WARN",
+      "raw": "kafka consumer group analytics-cg lag: 1847221",
+      "template": "kafka consumer group <*> lag: <*>",
+      "template_id": 9001,
+      "parameters": {}
+    },
+    {
+      "timestamp": "2026-05-11T13:40:00Z",
+      "service": "analytics-pipeline",
+      "host": "ap-4",
+      "level": "WARN",
+      "raw": "processing message took 894ms (sla 100ms)",
+      "template": "processing message took <*>ms sla <*>ms",
+      "template_id": 9002,
+      "parameters": {}
+    },
+    {
+      "timestamp": "2026-05-11T13:41:00Z",
+      "service": "postgres-audit",
+      "host": "pg-1",
+      "level": "WARN",
+      "raw": "INSERT INTO event_audit took 712ms (slow query log)",
+      "template": "INSERT INTO <*> took <*>ms slow query log",
+      "template_id": 9003,
+      "parameters": {}
+    },
+    {
+      "timestamp": "2026-05-11T13:42:00Z",
+      "service": "analytics-pipeline",
+      "host": "ap-1",
+      "level": "WARN",
+      "raw": "consumer rebalance triggered after session timeout",
+      "template": "consumer rebalance triggered after session timeout",
+      "template_id": 9004,
+      "parameters": {}
+    }
+  ],
+  "metrics": [
+    {
+      "timestamp": "2026-05-11T13:10:00Z",
+      "name": "kafka.consumer.lag",
+      "value": 102.0,
+      "labels": {
+        "group": "analytics-cg",
+        "topic": "orders"
+      }
+    },
+    {
+      "timestamp": "2026-05-11T13:42:00Z",
+      "name": "kafka.consumer.lag",
+      "value": 1847221.0,
+      "labels": {
+        "group": "analytics-cg",
+        "topic": "orders"
+      }
+    },
+    {
+      "timestamp": "2026-05-11T13:10:00Z",
+      "name": "analytics_pipeline.processing.latency_p99_ms",
+      "value": 73.0,
+      "labels": {}
+    },
+    {
+      "timestamp": "2026-05-11T13:42:00Z",
+      "name": "analytics_pipeline.processing.latency_p99_ms",
+      "value": 89400.0,
+      "labels": {}
+    },
+    {
+      "timestamp": "2026-05-11T13:10:00Z",
+      "name": "postgres_audit.inserts.latency_p99_ms",
+      "value": 12.0,
+      "labels": {}
+    },
+    {
+      "timestamp": "2026-05-11T13:42:00Z",
+      "name": "postgres_audit.inserts.latency_p99_ms",
+      "value": 712.0,
+      "labels": {}
+    }
+  ],
+  "changes": [
+    {
+      "timestamp": "2026-05-11T13:08:00Z",
+      "service": "analytics-pipeline",
+      "kind": "deploy",
+      "actor": "ci-bot",
+      "summary": "analytics-pipeline v4.7: add synchronous audit-log INSERT per processed event for compliance",
+      "diff_url": "https://github.com/example/analytics/pull/441"
+    }
+  ]
+}
